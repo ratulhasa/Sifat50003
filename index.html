@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIFAT Tube V3 — Ultra 100+ Animations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05070d;
+            --card: rgba(15, 20, 35, 0.85);
+            --accent: #ff0055;
+            --accent2: #00e5ff;
+            --glow: rgba(255, 0, 85, 0.45);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.12);
+            --anim-speed: 2.5s;
+        }
+
+        body.theme-cyan { --accent: #00e5ff; --accent2: #3b82f6; --glow: rgba(0, 229, 255, 0.45); }
+        body.theme-purple { --accent: #a855f7; --accent2: #ec4899; --glow: rgba(168, 85, 247, 0.45); }
+        body.theme-green { --accent: #10b981; --accent2: #06b6d4; --glow: rgba(16, 185, 129, 0.45); }
+        body.theme-gold { --accent: #f59e0b; --accent2: #ef4444; --glow: rgba(245, 158, 11, 0.45); }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 12% 15%, var(--glow), transparent 40%),
+                radial-gradient(circle at 88% 85%, rgba(0, 229, 255, 0.16), transparent 40%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 12px;
+            overflow-x: hidden;
+            transition: background 0.4s ease;
+        }
+
+        /* Background Particle Canvas */
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        /* Base Animation Keyframes (Dynamically mapped to 100+ presets) */
+        @keyframes fxPulse { 0%,100%{ box-shadow: 0 0 12px var(--glow); } 50%{ box-shadow: 0 0 32px var(--glow), 0 0 12px var(--accent2); } }
+        @keyframes fxFloat { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-6px); } }
+        @keyframes fxBreath { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.015); } }
+        @keyframes fxShake { 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-3px); } 75%{ transform: translateX(3px); } }
+        @keyframes fxHue { 0%{ filter: hue-rotate(0deg); } 100%{ filter: hue-rotate(360deg); } }
+        @keyframes fxBorderGlow { 0%,100%{ border-color: var(--accent); } 50%{ border-color: var(--accent2); } }
+        @keyframes fxTilt { 0%,100%{ transform: perspective(800px) rotateY(0deg); } 50%{ transform: perspective(800px) rotateY(2deg); } }
+        @keyframes fxFlip { 0%,100%{ transform: perspective(800px) rotateX(0deg); } 50%{ transform: perspective(800px) rotateX(2deg); } }
+        @keyframes fxFlicker { 0%,19%,21%,23%,25%,54%,56%,100%{ opacity: 1; } 20%,24%,55%{ opacity: 0.78; } }
+        @keyframes fxWave { 0%,100%{ border-radius: 20px; } 50%{ border-radius: 28px 14px 28px 14px; } }
+
+        .app-wrap { max-width: 1200px; margin: 0 auto; }
+
+        /* Lock Screen */
+        #lockScreen {
+            position: fixed; inset: 0; background: #05070d; z-index: 9999;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .lock-card {
+            background: var(--card); border: 1px solid var(--accent); border-radius: 22px;
+            padding: 28px; width: 100%; max-width: 360px; text-align: center;
+            box-shadow: 0 0 35px var(--glow);
+        }
+
+        /* Header */
+        header {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 12px 16px; background: var(--card);
+            backdrop-filter: blur(18px); border: 1px solid var(--border);
+            border-radius: 20px; margin-bottom: 14px;
+            animation: var(--hdr-anim, none) var(--anim-speed) infinite ease-in-out;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700;
+            background: linear-gradient(90deg, #fff, var(--accent2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo-badge {
+            width: 36px; height: 26px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .logo-badge::after {
+            content: ''; border-style: solid; border-width: 5px 0 5px 9px;
+            border-color: transparent transparent transparent #fff; margin-left: 2px;
+        }
+
+        .search-bar {
+            flex: 1; min-width: 240px; display: flex; align-items: center;
+            background: rgba(5, 7, 13, 0.92); border: 1px solid var(--border);
+            border-radius: 99px; padding: 4px 5px 4px 15px;
+        }
+        .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
+        .search-bar input {
+            flex: 1; background: transparent; border: none; outline: none;
+            color: var(--text); font-size: 14px; padding: 8px 4px;
+        }
+        .btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff; border: none; padding: 8px 18px; border-radius: 99px;
+            font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.2s;
+        }
+        .btn:hover { transform: scale(1.04); opacity: 0.95; }
+        .btn-ghost {
+            background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+            color: var(--text); padding: 7px 12px; border-radius: 12px;
+            cursor: pointer; font-size: 13px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-ghost:hover { border-color: var(--accent); background: rgba(255,255,255,0.1); }
+
+        /* Grid */
+        .main-grid { display: grid; grid-template-columns: 1fr 315px; gap: 16px; align-items: start; }
+        @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+        /* Player Card */
+        .player-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; overflow: hidden; margin-bottom: 14px;
+            animation: var(--card-anim, fxPulse) var(--anim-speed) infinite ease-in-out;
+        }
+        .video-box { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+        .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+        .player-meta {
+            padding: 12px 16px; display: flex; flex-wrap: wrap;
+            justify-content: space-between; align-items: center; gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .player-title { font-size: 15.5px; font-weight: 600; flex: 1; min-width: 180px; }
+
+        /* Downloader Panel */
+        .dl-panel {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 14px; margin-bottom: 14px;
+        }
+        .dl-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--accent2); }
+        .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+
+        /* Results Grid */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; }
+        .v-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden; cursor: pointer; transition: 0.25s;
+        }
+        .v-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .v-card img { width: 100%; height: 112px; object-fit: cover; display: block; background: #111; }
+        .v-info { padding: 9px; }
+        .v-name {
+            font-size: 13px; font-weight: 600;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .v-ch { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 12px; max-height: 600px; display: flex; flex-direction: column;
+        }
+        .tabs { display: flex; gap: 6px; background: rgba(0,0,0,0.4); padding: 4px; border-radius: 11px; margin-bottom: 10px; }
+        .tab { flex: 1; background: transparent; border: none; color: var(--muted); padding: 6px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+        .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+        .list-area { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .list-row {
+            background: rgba(255,255,255,0.04); padding: 8px 10px; border-radius: 10px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+        }
+        .list-row:hover { background: rgba(255,255,255,0.09); }
+        .list-txt { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+
+        /* Modal */
+        .modal-bg {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+            backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; padding: 14px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal {
+            width: 100%; max-width: 480px; background: #0e1320;
+            border: 1px solid var(--accent); border-radius: 20px; padding: 20px;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 0 30px var(--glow);
+        }
+        .fg { margin-bottom: 12px; }
+        .fg label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+        .inp, .sel {
+            width: 100%; background: #05070d; border: 1px solid var(--border);
+            color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; outline: none;
+        }
+        .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .secret-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--accent); }
+        .toast {
+            position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+            background: #141a2e; border: 1px solid var(--accent2); color: #fff;
+            padding: 8px 16px; border-radius: 99px; font-size: 12.5px; display: none; z-index: 10000;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- Security Lock Screen -->
+<div id="lockScreen">
+    <div class="lock-card">
+        <h2 style="margin-bottom:8px;">🔐 অ্যাপ লকড</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">প্রবেশ করতে সিক্রেট পাসওয়ার্ড দিন</p>
+        <input type="password" id="lockPassInp" class="inp" placeholder="পাসওয়ার্ড (674095)" style="margin-bottom:10px; text-align:center;">
+        <button class="btn" style="width:100%;" onclick="unlockApp()">আনলক করুন</button>
+    </div>
+</div>
+
+<div class="app-wrap">
+    <header>
+        <div class="logo">
+            <div class="logo-badge"></div>
+            <span id="brandName">SIFAT Tube V3</span>
+        </div>
+
+        <form class="search-bar" onsubmit="handleSearch(event)">
+            <input type="text" id="searchInp" placeholder="YouTube লিংক পেস্ট করুন অথবা নাম লিখুন..." required>
+            <button type="submit" class="btn">খুঁজুন / চালান</button>
+        </form>
+
+        <div style="display:flex; gap:8px;">
+            <button class="btn-ghost" onclick="openSettings()">⚙️ সেটিংস (100+ FX)</button>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <div>
+            <!-- Video Player -->
+            <div class="player-card" id="playerCard">
+                <div class="video-box">
+                    <iframe id="ytPlayer"
+                        src="https://www.youtube.com/embed/aqz-KE-bpKQ"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="player-meta">
+                    <div class="player-title" id="playerTitle">🎬 Big Buck Bunny (HD Demo)</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-ghost" id="favBtn" onclick="toggleFav()">🤍 সেভ</button>
+                        <a class="btn-ghost" id="ytExtLink" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank">YouTube ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video & Thumbnail Downloader Tools -->
+            <div class="dl-panel">
+                <div class="dl-title">⬇️ ডাউনলোড টুলস (ভিডিও, অডিও ও থাম্বনেইল)</div>
+                <div class="dl-grid">
+                    <a class="btn-ghost" id="dlThumbHD" href="https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg" target="_blank">🖼️ HD থাম্বনেইল</a>
+                    <a class="btn-ghost" id="dlThumbSD" href="https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg" target="_blank">📷 SD থাম্বনেইল</a>
+                    <a class="btn-ghost" id="dlVideoCobalt" href="https://cobalt.tools/" target="_blank">🎬 MP4 ডাউনলোড</a>
+                    <a class="btn-ghost" id="dlAudioMP3" href="https://cobalt.tools/" target="_blank">🎵 MP3 অডিও</a>
+                </div>
+            </div>
+
+            <!-- Video Results -->
+            <div class="video-grid" id="videoGrid"></div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="tabs">
+                <button class="tab active" id="tabHist" onclick="switchTab('hist')">🕒 হিস্ট্রি</button>
+                <button class="tab" id="tabFav" onclick="switchTab('fav')">❤️ ফেভারিটস</button>
+            </div>
+            <div class="list-area" id="sideList"></div>
+            <button class="btn-ghost" style="margin-top:8px; justify-content:center; font-size:12px;" onclick="clearTab()">তালিকা মুছুন</button>
+        </aside>
+    </div>
+</div>
+
+<!-- Settings Modal (100+ Animations & High Security) -->
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+    <div class="modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3>⚙️ সেটিংস ও অ্যানিমেশন স্টুডিও</h3>
+            <button class="btn-ghost" onclick="closeSettings()">✖</button>
+        </div>
+
+        <div class="fg">
+            <label>🎨 কালার থিম</label>
+            <div class="theme-row">
+                <button class="btn-ghost" onclick="setTheme('default')">🔥 রেড</button>
+                <button class="btn-ghost" onclick="setTheme('theme-cyan')">💎 সায়ান</button>
+                <button class="btn-ghost" onclick="setTheme('theme-purple')">💜 পার্পল</button>
+                <button class="btn-ghost" onclick="setTheme('theme-green')">🌿 গ্রিন</button>
+                <button class="btn-ghost" onclick="setTheme('theme-gold')">👑 গোল্ড</button>
+                <button class="btn-ghost" onclick="toggleParticles()">✨ পার্টিকেল</button>
+            </div>
+        </div>
+
+        <div class="fg">
+            <label>🌀 ১০০+ অ্যানিমেশন বেছে নিন (মোট ১২০টি প্রিসেট)</label>
+            <select class="sel" id="animSelect" onchange="applyAnimPreset(this.value)"></select>
+        </div>
+
+        <div class="fg">
+            <label>⚡ অ্যানিমেশন স্পিড (<span id="speedVal">2.5s</span>)</label>
+            <input type="range" min="0.5" max="6" step="0.5" value="2.5" style="width:100%;" oninput="setSpeed(this.value)">
+        </div>
+
+        <div class="fg">
+            <label>🔐 সিক্রেট সিকিউরিটি প্যানেল (পাসওয়ার্ড দিন)</label>
+            <div style="display:flex; gap:8px;">
+                <input type="password" class="inp" id="secretInp" placeholder="পাসওয়ার্ড লিখুন...">
+                <button class="btn" onclick="unlockSecret()">আনলক</button>
+            </div>
+        </div>
+
+        <div class="secret-panel" id="secretPanel">
+            <div class="fg">
+                <label>🏷️ অ্যাপের নাম পরিবর্তন</label>
+                <input type="text" class="inp" id="brandInp">
+            </div>
+            <div class="fg">
+                <label>🔑 YouTube Data API v3 Key (সার্চ লিস্টের জন্য)</label>
+                <input type="text" class="inp" id="apiInp" placeholder="AIzaSy...">
+            </div>
+            <div class="fg">
+                <label><input type="checkbox" id="appLockChk"> 🛡️ অ্যাপ লক চালু রাখুন (ওপেন করতে 674095 লাগবে)</label>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn" style="flex:1;" onclick="saveSecret()">সেভ করুন</button>
+                <button class="btn-ghost" onclick="resetAll()">রিসেট</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const PASS = "674095";
+    const baseFX = [
+        "fxPulse", "fxFloat", "fxBreath", "fxShake", "fxHue",
+        "fxBorderGlow", "fxTilt", "fxFlip", "fxFlicker", "fxWave"
+    ];
+    const animCategories = [
+        "Neon", "Cyber", "Plasma", "Galaxy", "Matrix", "Aurora",
+        "Quantum", "Vortex", "Pulse", "Hyper", "Crystal", "Storm"
+    ];
+    const animNames = [
+        "Glow", "Float", "Breath", "Shake", "Rainbow",
+        "Border", "Tilt3D", "Flip3D", "Flicker", "Wave"
+    ];
+
+    const demoVideos = [
+        { id: "aqz-KE-bpKQ", title: "Big Buck Bunny (HD Demo)", ch: "Blender Foundation" },
+        { id: "ScMzIvxBSi4", title: "Sample Video Player Test", ch: "YouTube Demo" },
+        { id: "jNQXAC9IVRw", title: "Me at the zoo (First Video)", ch: "jawed" }
+    ];
+
+    let cfg = {
+        theme: localStorage.getItem('v3_theme') || 'default',
+        brand: localStorage.getItem('v3_brand') || 'SIFAT Tube V3',
+        apiKey: localStorage.getItem('v3_api') || '',
+        animIdx: parseInt(localStorage.getItem('v3_anim') || '0', 10),
+        speed: localStorage.getItem('v3_speed') || '2.5',
+        lock: localStorage.getItem('v3_lock') === '1',
+        particles: localStorage.getItem('v3_part') !== '0',
+        hist: JSON.parse(localStorage.getItem('v3_hist') || '[]'),
+        fav: JSON.parse(localStorage.getItem('v3_fav') || '[]')
+    };
+
+    let currentTab = 'hist';
+    let currentVid = demoVideos[0];
+
+    // Generate 120 Animation Presets dynamically
+    function buildAnimOptions() {
+        const sel = document.getElementById('animSelect');
+        let html = '';
+        let idx = 0;
+        for (let c = 0; c < animCategories.length; c++) {
+            for (let n = 0; n < animNames.length; n++) {
+                const label = `${idx + 1}. ${animCategories[c]} ${animNames[n]}`;
+                html += `<option value="${idx}">${label}</option>`;
+                idx++;
+            }
+        }
+        sel.innerHTML = html;
+        sel.value = cfg.animIdx;
+    }
+
+    function applyAnimPreset(idx) {
+        cfg.animIdx = parseInt(idx, 10);
+        localStorage.setItem('v3_anim', cfg.animIdx);
+        const fx = baseFX[cfg.animIdx % baseFX.length];
+        const hdrFx = baseFX[(cfg.animIdx + 5) % baseFX.length];
+        document.documentElement.style.setProperty('--card-anim', fx);
+        document.documentElement.style.setProperty('--hdr-anim', cfg.animIdx % 2 === 0 ? hdrFx : 'none');
+        toast(`অ্যানিমেশন #${cfg.animIdx + 1} চালু হয়েছে!`);
+    }
+
+    function setSpeed(val) {
+        cfg.speed = val;
+        localStorage.setItem('v3_speed', val);
+        document.getElementById('speedVal').in
